@@ -87,7 +87,15 @@ class ClusterFigure:
         self._labels = (xlabel, ylabel)
         self._draw(np.asarray(points, dtype=float), None)
 
-    def show_result(self, points: np.ndarray, result: KruskalResult) -> None:
+    def show_result(
+        self,
+        points: np.ndarray,
+        result: KruskalResult,
+        xlabel: str | None = None,
+        ylabel: str | None = None,
+    ) -> None:
+        if xlabel is not None and ylabel is not None:
+            self._labels = (xlabel, ylabel)
         self._draw(np.asarray(points, dtype=float), result)
 
     def set_edges_visible(self, visible: bool) -> None:

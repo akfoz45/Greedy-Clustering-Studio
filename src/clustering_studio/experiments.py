@@ -123,7 +123,7 @@ def run_all(data_dir: Path, out_dir: Path, metric: str = "euclidean", repeats: i
             "sure_ms": round(res.elapsed * 1000, 2),
         })
         cf = ClusterFigure()
-        cf.show_result(raw, res)
+        cf.show_result(raw, res, xlabel=xcol, ylabel=ycol)
         cf.figure.suptitle(f"{spec.name}  (n={len(raw)}, k={k}, {metric}, ölçekleme={scaling})",
                            fontsize=11)
         cf.figure.savefig(fig_dir / f"{_norm(spec.name)}_k{k}.png", dpi=110)
@@ -146,27 +146,32 @@ def run_all(data_dir: Path, out_dir: Path, metric: str = "euclidean", repeats: i
             out_dir / f"k_effect_{_norm(name)}.png", dpi=110)
     _write_csv(out_dir / "k_effect.csv", k_rows)
 
-    # 3) Nokta sayısına göre süre ve bellek
+    # 3) Nokta sayısına göre süre ve bellek (en büyük 3 veri kümesi)
     scaling_rows = []
-    big = max(loaded.items(), key=lambda kv: kv[1][4])  # en çok geçerli noktalı veri kümesi
-    name, (_raw, _data, xcol, ycol, valid, spec) = big
-    path = dict((s.name, p) for s, p in found)[name]
-    df_pts, _ = select_xy(load_table(path), xcol, ycol)
-    scale = scale_b if spec.group == "B" else scale_a
-    k = spec.ref_k or DEFAULT_K
-    for n in sizes:
-        if n > valid:
-            continue
-        sub = scale_points(df_pts[subsample_indices(valid, n, seed)], scale)
-        times = [kruskal_cluster(sub, k, metric).elapsed for _ in range(max(repeats, 5))]
-        tracemalloc.start()
-        kruskal_cluster(sub, k, metric)
-        _cur, peak = tracemalloc.get_traced_memory()
-        tracemalloc.stop()
-        m = n * (n - 1) // 2
-        scaling_rows.append({"veri_kumesi": name, "n": n, "kenar_sayisi_m": m, "k": k,
-                             "medyan_sure_ms": round(statistics.median(times) * 1000, 2),
-                             "tepe_bellek_MB": round(peak / 1e6, 2)})
+    path_map = {s.name: p for s, p in found}
+    candidates = sorted(loaded.items(), key=lambda kv: kv[1][4], reverse=True)[:3]
+    for name, (_raw, _data, xcol, ycol, valid, spec) in candidates:
+        df_pts, _ = select_xy(load_table(path_map[name]), xcol, ycol)
+        scale = scale_b if spec.group == "B" else scale_a
+        k = spec.ref_k or DEFAULT_K
+        for n in sizes:
+            if n > valid:
+                continue
+            sub = scale_points(df_pts[subsample_indices(valid, n, seed)], scale)
+            times = [kruskal_cluster(sub, k, metric).elapsed for _ in range(max(repeats, 5))]
+            tracemalloc.start()
+            kruskal_cluster(sub, k, metric)
+            _cur, peak = tracemalloc.get_traced_memory()
+            tracemalloc.stop()
+            m = n * (n - 1) // 2
+            scaling_rows.append({
+                "veri_kumesi": name,
+                "n": n,
+                "kenar_sayisi_m": m,
+                "k": k,
+                "medyan_sure_ms": round(statistics.median(times) * 1000, 2),
+                "tepe_bellek_MB": round(peak / 1e6, 2),
+            })
     _write_csv(out_dir / "scaling.csv", scaling_rows)
     if len(scaling_rows) >= 2:
         _scaling_plot(scaling_rows, out_dir / "scaling.png")
@@ -177,21 +182,36 @@ def run_all(data_dir: Path, out_dir: Path, metric: str = "euclidean", repeats: i
 
 
 def _scaling_plot(rows: list[dict], path: Path) -> None:
-    n = np.array([r["n"] for r in rows], dtype=float)
-    t = np.array([r["medyan_sure_ms"] for r in rows])
-    ref = n**2 * np.log2(n)
-    ref = ref * (t[-1] / ref[-1])
-    fig = Figure(figsize=(5.5, 4), layout="constrained")
-    ax = fig.subplots()
-    ax.loglog(n, t, "o-", label="ölçülen süre")
-    ax.loglog(n, ref, "--", color="gray", label=r"$c \cdot n^2 \log n$ (referans)")
-    ax.set_xlabel("nokta sayısı n")
-    ax.set_ylabel("süre (ms)")
-    ax.set_title(f"Ölçeklenme: {rows[0]['veri_kumesi']}")
-    ax.grid(alpha=0.3, which="both")
-    ax.legend()
-    fig.savefig(path, dpi=120)
+    by_name: dict[str, list[dict]] = {}
+    for r in rows:
+        by_name.setdefault(r["veri_kumesi"], []).append(r)
 
+    fig = Figure(figsize=(6.2, 4.2), layout="constrained")
+    ax = fig.subplots()
+    max_n, max_t = 0.0, 0.0
+    all_n: set[float] = set()
+
+    for name, grp in by_name.items():
+        grp.sort(key=lambda r: r["n"])
+        n = np.array([r["n"] for r in grp], dtype=float)
+        t = np.array([r["medyan_sure_ms"] for r in grp], dtype=float)
+        ax.loglog(n, t, "o-", label=name)
+        all_n.update(n.tolist())
+        if n[-1] > max_n or (n[-1] == max_n and t[-1] > max_t):
+            max_n, max_t = float(n[-1]), float(t[-1])
+
+    ns = np.array(sorted(all_n), dtype=float)
+    if len(ns) >= 2 and max_n > 1:
+        ref = ns**2 * np.log2(ns)
+        ref = ref * (max_t / (max_n**2 * np.log2(max_n)))
+        ax.loglog(ns, ref, "--", color="gray", label=r"$c \cdot n^2 \log n$ (referans)")
+
+    ax.set_xlabel("nokta sayısı n")
+    ax.set_ylabel("medyan süre (ms)")
+    ax.set_title("Ölçeklenme: Nokta Sayısına Göre Çalışma Süresi")
+    ax.grid(alpha=0.3, which="both")
+    ax.legend(fontsize=8)
+    fig.savefig(path, dpi=120)
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Kruskal kümeleme deneyleri")
