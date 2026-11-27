@@ -55,6 +55,14 @@ def kruskal_cluster(points: np.ndarray, k: int, metric: str = "euclidean") -> Kr
 
     t0 = perf_counter()
 
+    need = n - k
+    if need == 0:
+        labels = np.arange(n, dtype=np.int64)
+        sel = np.empty((0, 2), dtype=np.int64)
+        sel_w = np.empty(0, dtype=float)
+        sizes = np.ones(n, dtype=np.int64)
+        return KruskalResult(labels, sel, sel_w, sizes, k, n, metric.lower(), perf_counter() - t0)
+
     # 1) Tam graf kenarları ve ağırlıkları
     i, j, w = build_edges(points, metric)
 
