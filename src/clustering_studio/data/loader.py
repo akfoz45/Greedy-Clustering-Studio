@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 
-_SEPARATORS = ("\t", ";", ",", None)  # None: bir veya daha fazla boşluk
+_SEPARATORS = (";", ",", None)  # None: bir veya daha fazla boşluk
 
 
 def _read_text(path: Path) -> str:

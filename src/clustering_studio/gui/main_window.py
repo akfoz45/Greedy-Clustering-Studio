@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolbar2QT
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
@@ -31,7 +32,6 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolbar2QT
 
 from ..core import METRICS, KruskalResult, kruskal_cluster
 from ..data import (
@@ -45,6 +45,7 @@ from ..data import (
 from .plots import ClusterFigure, cluster_colors
 
 SUBSAMPLE_SEED = 42
+_INVALID_INDEX = QModelIndex()
 
 
 class DataFrameModel(QAbstractTableModel):
@@ -66,10 +67,10 @@ class DataFrameModel(QAbstractTableModel):
         self._cluster = labels_full
         self.endResetModel()
 
-    def rowCount(self, parent: QModelIndex = QModelIndex()) -> int:
+    def rowCount(self, parent: QModelIndex = _INVALID_INDEX) -> int:
         return 0 if parent.isValid() else len(self._df)
 
-    def columnCount(self, parent: QModelIndex = QModelIndex()) -> int:
+    def columnCount(self, parent: QModelIndex = _INVALID_INDEX) -> int:
         if parent.isValid():
             return 0
         return self._df.shape[1] + (1 if self._cluster is not None else 0)
@@ -249,7 +250,7 @@ class MainWindow(QMainWindow):
             if len(nums) < 2:
                 raise ValueError("Dosyada en az iki sayısal sütun olmalı.")
             xcol, ycol = suggest_columns(df, Path(path).stem)
-        except Exception as exc:  # kullanıcıya göster, uygulamayı düşürme
+        except Exception as exc: # noqa: BLE001 # kullanıcıya göster, uygulamayı düşürme
             QMessageBox.critical(self, "Dosya yüklenemedi", str(exc))
             return
 
@@ -329,7 +330,7 @@ class MainWindow(QMainWindow):
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
             res = kruskal_cluster(data, k, metric)  # res.elapsed: yalnızca algoritma süresi
-        except Exception as exc:
+        except Exception as exc: # noqa: BLE001
             QApplication.restoreOverrideCursor()
             QMessageBox.critical(self, "Kümeleme hatası", str(exc))
             return
