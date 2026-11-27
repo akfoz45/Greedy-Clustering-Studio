@@ -16,8 +16,7 @@ from PySide6.QtWidgets import (
     QComboBox,
     QFileDialog,
     QFormLayout,
-    QGridLayout,
-    QGroupBox,
+    QFrame,
     QHBoxLayout,
     QHeaderView,
     QLabel,
@@ -46,6 +45,182 @@ from .plots import ClusterFigure, cluster_colors
 
 SUBSAMPLE_SEED = 42
 _INVALID_INDEX = QModelIndex()
+
+APP_STYLESHEET = """
+QMainWindow, QWidget#CentralWidget {
+    background-color: #f1f5f9;
+    font-family: "Segoe UI", "Inter", sans-serif;
+    font-size: 13px;
+    color: #0f172a;
+}
+QFrame#TopBar {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+}
+QLabel#AppTitle {
+    color: #0f172a;
+    font-size: 16px;
+    font-weight: 700;
+}
+QLabel#AppSubtitle {
+    background-color: #f0fdfa;
+    color: #0f766e;
+    border: 1px solid #99f6e4;
+    border-radius: 10px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 700;
+}
+QFrame#Card {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+}
+QFrame#KpiCard {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #0d9488;
+    border-radius: 10px;
+}
+QLabel#KpiTitle {
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+}
+QLabel#KpiValue {
+    color: #0f172a;
+    font-size: 20px;
+    font-weight: 800;
+}
+QLabel#SectionTitle {
+    font-size: 11px;
+    font-weight: 700;
+    color: #0d9488;
+    letter-spacing: 1px;
+    padding-top: 4px;
+}
+QLabel#FilePill {
+    background-color: #f8fafc;
+    color: #334155;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+}
+QPushButton {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-weight: 600;
+    color: #1e293b;
+}
+QPushButton:hover {
+    background-color: #f8fafc;
+    border-color: #94a3b8;
+}
+QPushButton:disabled {
+    background-color: #f8fafc;
+    color: #94a3b8;
+    border-color: #e2e8f0;
+}
+QPushButton#PrimaryButton {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #0d9488, stop:1 #0284c7);
+    color: #ffffff;
+    border: none;
+    padding: 11px 16px;
+    font-size: 13px;
+    font-weight: 700;
+}
+QPushButton#PrimaryButton:hover {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #0f766e, stop:1 #0369a1);
+}
+QPushButton#PrimaryButton:disabled {
+    background: #cbd5e1;
+    color: #64748b;
+}
+QComboBox, QSpinBox {
+    background-color: #f8fafc;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 5px 10px;
+    min-height: 22px;
+}
+QComboBox:focus, QSpinBox:focus {
+    border-color: #0d9488;
+    background-color: #ffffff;
+}
+QComboBox QAbstractItemView {
+    background-color: #ffffff;
+    color: #0f172a;
+    selection-background-color: #ccfbf1;
+    selection-color: #0f172a;
+    border: 1px solid #cbd5e1;
+}
+QCheckBox {
+    spacing: 8px;
+    color: #334155;
+}
+QTabWidget::pane {
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background-color: #ffffff;
+    top: -1px;
+}
+QTabBar::tab {
+    background-color: #e2e8f0;
+    color: #475569;
+    padding: 9px 20px;
+    margin-right: 6px;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    font-weight: 600;
+}
+QTabBar::tab:selected {
+    background-color: #ffffff;
+    color: #0d9488;
+}
+QTableView, QTableWidget {
+    background-color: #ffffff;
+    alternate-background-color: #f8fafc;
+    color: #1e293b;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    gridline-color: #f1f5f9;
+    selection-background-color: #ccfbf1;
+    selection-color: #0f172a;
+}
+QHeaderView::section {
+    background-color: #f8fafc;
+    color: #475569;
+    font-weight: 700;
+    font-size: 11px;
+    border: none;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 7px;
+}
+QToolBar {
+    background-color: #ffffff;
+    border: none;
+    spacing: 4px;
+}
+QStatusBar {
+    background-color: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    color: #475569;
+}
+QScrollBar:vertical, QScrollBar:horizontal {
+    background: #f1f5f9;
+    width: 10px;
+    height: 10px;
+}
+QScrollBar::handle:vertical, QScrollBar::handle:horizontal {
+    background: #cbd5e1;
+    border-radius: 5px;
+}
+"""
 
 
 class DataFrameModel(QAbstractTableModel):
@@ -100,7 +275,7 @@ class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
         self.setWindowTitle("Greedy Clustering Studio — Kruskal tabanlı kümeleme")
-        self.resize(1450, 840)
+        self.resize(1450, 860)
 
         self.df: pd.DataFrame | None = None
         self.stem = ""
@@ -113,21 +288,56 @@ class MainWindow(QMainWindow):
 
     # ------------------------------------------------------------------ UI
     def _build_ui(self) -> None:
+        self.setStyleSheet(APP_STYLESHEET)
         central = QWidget()
+        central.setObjectName("CentralWidget")
         self.setCentralWidget(central)
-        root = QHBoxLayout(central)
-        root.addWidget(self._build_controls(), 0)
-        root.addWidget(self._build_tabs(), 1)
+
+        outer = QVBoxLayout(central)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+
+        # Üst başlık çubuğu
+        topbar = QFrame()
+        topbar.setObjectName("TopBar")
+        topbar.setFixedHeight(52)
+        tlay = QHBoxLayout(topbar)
+        tlay.setContentsMargins(20, 0, 20, 0)
+        title = QLabel("●  Greedy Clustering Studio")
+        title.setObjectName("AppTitle")
+        subtitle = QLabel("KRUSKAL  •  SINGLE-LINKAGE")
+        subtitle.setObjectName("AppSubtitle")
+        tlay.addWidget(title)
+        tlay.addStretch(1)
+        tlay.addWidget(subtitle)
+        outer.addWidget(topbar)
+
+        # Ana içerik alanı
+        body = QHBoxLayout()
+        body.setContentsMargins(16, 16, 16, 16)
+        body.setSpacing(16)
+        body.addWidget(self._build_controls(), 0)
+        body.addWidget(self._build_tabs(), 1)
+        outer.addLayout(body, 1)
+
         self.statusBar().showMessage("Bir veri kümesi açın (CSV/TXT).")
 
-    def _build_controls(self) -> QGroupBox:
-        box = QGroupBox("Kontrol Paneli")
+    def _build_controls(self) -> QFrame:
+        box = QFrame()
+        box.setObjectName("Card")
         box.setFixedWidth(330)
         lay = QVBoxLayout(box)
+        lay.setContentsMargins(16, 16, 16, 16)
+        lay.setSpacing(10)
+
+        hdr = QLabel("KONTROL PANELİ")
+        hdr.setObjectName("SectionTitle")
+        lay.addWidget(hdr)
 
         self.btn_open = QPushButton("Veri kümesi aç (CSV/TXT)…")
         self.btn_open.clicked.connect(self.open_file)
         self.lbl_file = QLabel("Dosya seçilmedi")
+        self.lbl_file.setObjectName("FilePill")
         self.lbl_file.setWordWrap(True)
         self.lbl_total = QLabel("Toplam nokta sayısı: —")
         self.lbl_total.setWordWrap(True)
@@ -136,6 +346,7 @@ class MainWindow(QMainWindow):
         lay.addWidget(self.lbl_total)
 
         form = QFormLayout()
+        form.setSpacing(8)
         self.combo_x = QComboBox()
         self.combo_y = QComboBox()
         self.combo_metric = QComboBox()
@@ -168,8 +379,8 @@ class MainWindow(QMainWindow):
         lay.addLayout(sub_form)
 
         self.btn_run = QPushButton("Kümeleri Oluştur")
+        self.btn_run.setObjectName("PrimaryButton")
         self.btn_run.setEnabled(False)
-        self.btn_run.setStyleSheet("font-weight: bold; padding: 8px;")
         self.btn_run.clicked.connect(self.run_clustering)
         self.chk_edges = QCheckBox("Graf kenarlarını göster")
         self.chk_edges.setChecked(True)
@@ -185,7 +396,7 @@ class MainWindow(QMainWindow):
         note = QLabel("Not: Ölçekleme yalnızca kümelemeye uygulanır; grafikler seçilen "
                       "özelliklerin ham değerleriyle çizilir.")
         note.setWordWrap(True)
-        note.setStyleSheet("color: gray; font-size: 11px;")
+        note.setStyleSheet("color: #64748b; font-size: 11px;")
         lay.addWidget(note)
 
         self.combo_x.currentIndexChanged.connect(self._on_selection_changed)
@@ -201,24 +412,35 @@ class MainWindow(QMainWindow):
         # --- Görselleştirme sekmesi
         viz = QWidget()
         vlay = QVBoxLayout(viz)
-        self.cf = ClusterFigure()
+        vlay.setContentsMargins(14, 14, 14, 14)
+        vlay.setSpacing(12)
+
+        # KPI Kartları
+        kpi_row = QHBoxLayout()
+        kpi_row.setSpacing(12)
+        self.stat_labels: dict[str, QLabel] = {}
+        for key in ("NOKTA SAYISI", "KÜME SAYISI", "SEÇİLEN KENAR", "ÇALIŞMA SÜRESİ"):
+            card = QFrame()
+            card.setObjectName("KpiCard")
+            clay = QVBoxLayout(card)
+            clay.setContentsMargins(14, 10, 14, 10)
+            clay.setSpacing(2)
+            cap = QLabel(key)
+            cap.setObjectName("KpiTitle")
+            val = QLabel("—")
+            val.setObjectName("KpiValue")
+            clay.addWidget(cap)
+            clay.addWidget(val)
+            kpi_row.addWidget(card)
+            self.stat_labels[key] = val
+        vlay.addLayout(kpi_row)
+
+        # Grafik alanı (koyu tema)
+        self.cf = ClusterFigure(dark=False)
         self.canvas = FigureCanvasQTAgg(self.cf.figure)
         self.toolbar = NavigationToolbar2QT(self.canvas, self)
         vlay.addWidget(self.toolbar)
         vlay.addWidget(self.canvas, 1)
-
-        stats = QGridLayout()
-        self.stat_labels: dict[str, QLabel] = {}
-        for col, key in enumerate(("NOKTA SAYISI", "KÜME SAYISI", "SEÇİLEN KENAR",
-                                   "ÇALIŞMA SÜRESİ")):
-            cap = QLabel(key)
-            cap.setStyleSheet("color: gray; font-size: 10px;")
-            val = QLabel("—")
-            val.setStyleSheet("font-size: 18px; font-weight: bold;")
-            stats.addWidget(cap, 0, col)
-            stats.addWidget(val, 1, col)
-            self.stat_labels[key] = val
-        vlay.addLayout(stats)
 
         self.cluster_table = QTableWidget(0, 3)
         self.cluster_table.setHorizontalHeaderLabels(["Küme", "Nokta sayısı", "Renk"])
@@ -250,7 +472,7 @@ class MainWindow(QMainWindow):
             if len(nums) < 2:
                 raise ValueError("Dosyada en az iki sayısal sütun olmalı.")
             xcol, ycol = suggest_columns(df, Path(path).stem)
-        except Exception as exc: # noqa: BLE001 # kullanıcıya göster, uygulamayı düşürme
+        except Exception as exc:  # noqa: BLE001  # kullanıcıya göster, uygulamayı düşürme
             QMessageBox.critical(self, "Dosya yüklenemedi", str(exc))
             return
 
@@ -330,7 +552,7 @@ class MainWindow(QMainWindow):
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
             res = kruskal_cluster(data, k, metric)  # res.elapsed: yalnızca algoritma süresi
-        except Exception as exc: # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001
             QApplication.restoreOverrideCursor()
             QMessageBox.critical(self, "Kümeleme hatası", str(exc))
             return
