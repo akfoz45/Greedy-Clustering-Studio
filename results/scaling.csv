@@ -1,0 +1,11 @@
+veri_kumesi,n,kenar_sayisi_m,k,medyan_sure_ms,tepe_bellek_MB
+Banknote Authentication,100,4950,2,0.66,0.4
+Banknote Authentication,250,31125,2,3.72,2.5
+Banknote Authentication,500,124750,2,22.56,13.89
+Banknote Authentication,1000,499500,2,95.84,63.77
+Aggregation,100,4950,7,0.62,0.4
+Aggregation,250,31125,7,3.18,2.5
+Aggregation,500,124750,7,19.46,13.89
+R15,100,4950,15,0.54,0.4
+R15,250,31125,15,3.34,2.5
+R15,500,124750,15,18.76,13.89

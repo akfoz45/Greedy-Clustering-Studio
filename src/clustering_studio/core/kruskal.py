@@ -42,14 +42,18 @@ def build_edges(points: np.ndarray, metric: str) -> tuple[np.ndarray, np.ndarray
     n = len(points)
     i, j = np.triu_indices(n, k=1)
     w = get_metric(metric)(points, i, j)
+
     return i, j, w
 
 
 def kruskal_cluster(points: np.ndarray, k: int, metric: str = "euclidean") -> KruskalResult:
     points = np.asarray(points, dtype=float)
+
     if points.ndim != 2 or points.shape[1] != 2:
         raise ValueError("points (n, 2) biçiminde olmalıdır.")
+
     n = len(points)
+
     if not 1 <= k <= n:
         raise ValueError(f"k, 1 ile n={n} arasında olmalıdır (verilen: {k}).")
 
@@ -76,6 +80,7 @@ def kruskal_cluster(points: np.ndarray, k: int, metric: str = "euclidean") -> Kr
     sel = np.empty((need, 2), dtype=np.int64)
     sel_w = np.empty(need, dtype=float)
     taken = 0
+    
     for a, b, wt in zip(i.tolist(), j.tolist(), w.tolist()):
         if taken == need:
             break
