@@ -6,6 +6,9 @@ Kruskal) bu repodaki kendi kodumuzdur, hazır MST/kümeleme kütüphanesi kullan
 
 *Algoritma Analizi ve Tasarımı — 2. Bireysel Ödev*
 
+- **Teknik Rapor:** [docs/teknik_rapor.pdf](docs/teknik_rapor.pdf)
+- **Deney Sonuçları ve Grafikler:** [results/README.md](results/README.md)
+
 ## Özellikler
 
 - CSV/TXT yükleme (ayraç ve başlık otomatik algılanır), veri tablosu, toplam nokta sayısı
@@ -43,8 +46,6 @@ python -m clustering_studio.experiments --data-dir datasets --out results
 süre), `figures/*.png`, `k_effect.csv` + `k_effect_*.png` (en az 3 veri kümesi), `scaling.csv` +
 `scaling.png` (n = 100/250/500/1000 için süre ve tepe bellek). Seçenekler: `--metric`, `--repeats`,
 `--scale-a`, `--scale-b` (varsayılan: A grubu ölçeksiz, B grubu z-score), `--max-points`.
-
-Tüm deney tabloları ve grafiklerin derlenmiş hali için bkz. [results/README.md](results/README.md).
 
 ## Testler
 
