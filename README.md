@@ -44,6 +44,8 @@ süre), `figures/*.png`, `k_effect.csv` + `k_effect_*.png` (en az 3 veri kümesi
 `scaling.png` (n = 100/250/500/1000 için süre ve tepe bellek). Seçenekler: `--metric`, `--repeats`,
 `--scale-a`, `--scale-b` (varsayılan: A grubu ölçeksiz, B grubu z-score), `--max-points`.
 
+Tüm deney tabloları ve grafiklerin derlenmiş hali için bkz. [results/README.md](results/README.md).
+
 ## Testler
 
 ```bash
