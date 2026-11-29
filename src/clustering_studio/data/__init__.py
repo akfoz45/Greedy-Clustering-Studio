@@ -6,10 +6,10 @@ __all__ = [
     "ALL_SPECS",
     "DatasetSpec",
     "identify_dataset",
-    "suggest_columns",
     "load_table",
     "numeric_columns",
     "scale_points",
     "select_xy",
     "subsample_indices",
+    "suggest_columns",
 ]

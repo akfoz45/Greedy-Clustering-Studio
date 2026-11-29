@@ -33,6 +33,7 @@ def test_three_obvious_clusters():
     pts = np.vstack([c + rng.normal(0, 0.3, (20, 2)) for c in centers])
     r = kruskal_cluster(pts, 3)
     assert sorted(r.cluster_sizes.tolist()) == [20, 20, 20]
+
     for g in range(3):
         assert len(set(r.labels[g * 20:(g + 1) * 20])) == 1
 
@@ -83,6 +84,7 @@ def _naive_single_linkage(pts, k, metric):
         _, a, b = best
         clusters[a] |= clusters[b]
         del clusters[b]
+        
     return {frozenset(c) for c in clusters}
 
 

@@ -29,8 +29,9 @@ def cluster_colors(k: int) -> np.ndarray:
 
 
 class ClusterFigure:
-    def __init__(self, figure: Figure | None = None) -> None:
-        self.figure = figure or Figure(figsize=(13, 4.6), layout="constrained")
+    def __init__(self, figure: Figure | None = None, dark: bool = False) -> None:
+        self.figure = figure or Figure(figsize=(13, 4.8), layout="constrained")
+        self.dark = dark
         self.edges_visible = True
         self._edges: LineCollection | None = None
         self._labels = ("X", "Y")
@@ -39,10 +40,26 @@ class ClusterFigure:
     def _rebuild(self):
         self.figure.clear()
         self._edges = None
+        bg_fig = "#111827" if self.dark else "#ffffff"
+        bg_ax = "#0b1120" if self.dark else "#f8fafc"
+        fg_title = "#f8fafc" if self.dark else "#0f172a"
+        fg_tick = "#94a3b8" if self.dark else "#475569"
+        grid_col = "#1e293b" if self.dark else "#cbd5e1"
+        spine_col = "#334155" if self.dark else "#cbd5e1"
+
+        self.figure.patch.set_facecolor(bg_fig)
         self.axes = self.figure.subplots(1, 3, sharex=True, sharey=True)
         for ax, title in zip(self.axes, TITLES):
-            ax.set_title(title, fontsize=10)
-            ax.grid(alpha=0.25)
+            ax.set_facecolor(bg_ax)
+            ax.set_title(title, fontsize=10, fontweight="bold", color=fg_title, pad=10)
+            ax.grid(True, linestyle="--", linewidth=0.6, color=grid_col, alpha=0.85)
+            ax.spines["top"].set_visible(False)
+            ax.spines["right"].set_visible(False)
+            ax.spines["left"].set_color(spine_col)
+            ax.spines["bottom"].set_color(spine_col)
+            ax.tick_params(colors=fg_tick, labelsize=8)
+            ax.xaxis.label.set_color(fg_tick)
+            ax.yaxis.label.set_color(fg_tick)
         return self.axes
 
     def clear(self) -> None:
@@ -87,7 +104,15 @@ class ClusterFigure:
         self._labels = (xlabel, ylabel)
         self._draw(np.asarray(points, dtype=float), None)
 
-    def show_result(self, points: np.ndarray, result: KruskalResult) -> None:
+    def show_result(
+        self,
+        points: np.ndarray,
+        result: KruskalResult,
+        xlabel: str | None = None,
+        ylabel: str | None = None,
+    ) -> None:
+        if xlabel is not None and ylabel is not None:
+            self._labels = (xlabel, ylabel)
         self._draw(np.asarray(points, dtype=float), result)
 
     def set_edges_visible(self, visible: bool) -> None:

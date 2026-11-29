@@ -13,16 +13,18 @@ from pathlib import Path
 
 import pandas as pd
 
-_SEPARATORS = ("\t", ";", ",", None)  # None: bir veya daha fazla boşluk
+_SEPARATORS = (";", ",", None)  # None: bir veya daha fazla boşluk
 
 
 def _read_text(path: Path) -> str:
     raw = path.read_bytes()
+
     for enc in ("utf-8-sig", "cp1254"):
         try:
             return raw.decode(enc)
         except UnicodeDecodeError:
             continue
+
     return raw.decode("latin-1", errors="replace")
 
 
@@ -34,14 +36,17 @@ def _detect_separator(lines: list[str]) -> str | None:
     for sep in _SEPARATORS:
         counts = [len(_split(line, sep)) for line in lines]
         top = max(set(counts), key=counts.count)
+
         if top >= 2 and counts.count(top) >= 0.9 * len(counts):
             return sep
+
     return None
 
 
 def _is_number(value: object) -> bool:
     if value is None or (isinstance(value, float) and math.isnan(value)):
         return True  # eksik hücre başlık kanıtı sayılmaz
+
     try:
         float(str(value).strip().replace(",", "."))
         return True
@@ -56,8 +61,10 @@ def _has_header(raw: pd.DataFrame) -> bool:
     """
     for col in raw.columns:
         first, rest = raw[col].iloc[0], raw[col].iloc[1:]
+
         if not _is_number(first) and all(_is_number(v) for v in rest):
             return True
+
     return False
 
 
@@ -66,25 +73,32 @@ def _coerce(series: pd.Series) -> pd.Series:
     s = series.str.strip()
     present = s.notna().sum()
     num = pd.to_numeric(s, errors="coerce")
+
     if num.notna().sum() == present:
         return num.astype(float)
+
     alt = pd.to_numeric(s.str.replace(",", ".", regex=False), errors="coerce")
+
     if alt.notna().sum() == present:
         return alt.astype(float)
+
     return series
 
 
 def _unique_names(names: list[str]) -> list[str]:
     seen: dict[str, int] = {}
     out = []
+
     for i, name in enumerate(names):
         name = name.strip() or f"col{i + 1}"
+
         if name in seen:
             seen[name] += 1
             name = f"{name}_{seen[name]}"
         else:
             seen[name] = 0
         out.append(name)
+
     return out
 
 
@@ -93,6 +107,7 @@ def load_table(path: str | Path) -> pd.DataFrame:
     path = Path(path)
     text = _read_text(path)
     lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+
     if not lines:
         raise ValueError("Dosya boş.")
 
@@ -110,6 +125,7 @@ def load_table(path: str | Path) -> pd.DataFrame:
         raise ValueError(f"Dosya ayrıştırılamadı: {exc}") from exc
 
     ncols = raw.shape[1]
+
     if ncols < 2:
         raise ValueError("En az iki sütun gerekli.")
 
@@ -125,9 +141,12 @@ def load_table(path: str | Path) -> pd.DataFrame:
 
     raw.columns = names
     df = pd.DataFrame({c: _coerce(raw[c]) for c in raw.columns})
+
     if df.empty:
         raise ValueError("Dosyada veri satırı yok.")
+
     df.attrs["source"] = str(path)
+    
     return df
 
 

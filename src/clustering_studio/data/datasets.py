@@ -65,24 +65,31 @@ def _norm(s: str) -> str:
 def identify_dataset(stem: str) -> DatasetSpec | None:
     """Dosya adından (uzantısız) veri kümesi kaydını bulur."""
     n = _norm(stem)
+
     for spec in ALL_SPECS:
         if any(alias in n for alias in spec.aliases):
             return spec
+
     return None
 
 
 def _match_column(columns: list[str], candidates: tuple[str, ...]) -> str | None:
     norm = {c: _norm(c) for c in columns}
+
     for cand in candidates:
         w = _norm(cand)
+
         for c, n in norm.items():
             if n == w:
                 return c
+
     for cand in candidates:
         w = _norm(cand)
+
         for c, n in norm.items():
             if w in n:
                 return c
+
     return None
 
 
@@ -91,15 +98,21 @@ def suggest_columns(df: pd.DataFrame, stem: str = "") -> tuple[str, str]:
     aksi halde ilk iki sayısal sütun."""
     nums = numeric_columns(df)
     spec = identify_dataset(stem)
+
     if spec is not None and spec.group == "B":
         xc = _match_column(nums, spec.x_names)
         yc = _match_column(nums, spec.y_names)
+
         if xc and yc and xc != yc:
             return xc, yc
+        
         if spec.fallback_idx and max(spec.fallback_idx) < df.shape[1]:
             xc, yc = (df.columns[i] for i in spec.fallback_idx)
+            
             if xc in nums and yc in nums:
                 return xc, yc
+
     if len(nums) < 2:
         raise ValueError("En az iki sayısal sütun gerekli.")
+        
     return nums[0], nums[1]

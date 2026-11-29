@@ -6,7 +6,7 @@ points[i] ile points[j] arasındaki uzaklıkları vektörel olarak döndürür.
 
 from __future__ import annotations
 
-from typing import Callable
+from collections.abc import Callable
 
 import numpy as np
 
