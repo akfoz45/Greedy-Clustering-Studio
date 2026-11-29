@@ -28,9 +28,9 @@ kümeyi (aralarındaki minimum mesafe) birleştirir; bu tanım gereği single-li
 
 ## Uzaklık ve ölçekleme
 Euclidean varsayılan; Manhattan ve Chebyshev seçenektir. B grubunda özellikler farklı
-ölçeklerde olduğundan (örn. Raisin: Area ≈ 10⁵, Perimeter ≈ 10³) z-score önerilir; A grubu
+ölçeklerde olduğundan (örn. Mall Customers: Area ≈ 10⁵, Perimeter ≈ 10³) z-score önerilir; A grubu
 benchmark'larda ölçekleme genellikle gerekmez.
 
 ## Bilinen sınırlar
 Single-linkage gürültü ve köprü noktalarında zincirleme etkisi gösterir (aşırı dengesiz
-kümeler, tek noktalık kümeler). Küresel olmayan şekillerde (Spiral, Jain, Flame) başarılıdır.
+kümeler, tek noktalık kümeler). Küresel olmayan şekillerde (Spiral, Jain) başarılıdır.

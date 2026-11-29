@@ -73,7 +73,7 @@ src/clustering_studio/
 ├── gui/          main_window.py (PySide6), plots.py (Matplotlib)
 ├── experiments.py
 └── __main__.py
-tests/  datasets/  docs/  scripts/  run.py
+tests/  results/ datasets/  docs/  scripts/  run.py
 ```
 
 ## Geliştirme akışı
@@ -82,4 +82,4 @@ tests/  datasets/  docs/  scripts/  run.py
 
 ## Lisans
 
-MIT (bkz. `LICENSE`; telif satırındaki adı güncelleyin).
+MIT
