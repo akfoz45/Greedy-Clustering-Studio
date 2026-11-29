@@ -79,7 +79,3 @@ tests/  results/ datasets/  docs/  scripts/  run.py
 ## Geliştirme akışı
 
 `main` (kararlı) ← `develop` (entegrasyon) ← `feature/*`. Bkz. [docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md).
-
-## Lisans
-
-MIT
